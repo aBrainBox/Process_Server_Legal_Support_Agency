@@ -1737,6 +1737,25 @@ body.use-custom-cursor .custom-cursor-active .custom-cursor-dot {
     }
 }
 
+/* Dark Mode Section Background Overrides */
+[data-theme="dark"] .bg-white:not(.dark-card) {
+    background-color: var(--bg-color) !important;
+}
+
+[data-theme="dark"] .border-light {
+    border-color: var(--border-color) !important;
+}
+
+/* Responsive Sticky Override for Pricing Calculator */
+@media (max-width: 991px) {
+    .calc-result-box {
+        position: relative !important;
+        top: 0 !important;
+    }
+}
+
+
+
 
 
 
