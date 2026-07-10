@@ -803,5 +803,105 @@ document.addEventListener('DOMContentLoaded', () => {
             card.style.setProperty('--mouse-y', `${y}px`);
         });
     });
+
+    // ==========================================
+    // CASE TRACKING LOOKUP PORTAL LOGIC
+    // ==========================================
+    const searchInput = document.getElementById('case-search-id');
+    const searchBtn = document.getElementById('case-search-btn');
+    const errorMsg = document.getElementById('case-search-error');
+    const resultsContainer = document.getElementById('case-tracker-results');
+    const statusBadge = document.getElementById('case-status-badge');
+    const lastUpdatedSpan = document.getElementById('case-last-updated');
+    const stepperContainer = document.querySelector('.case-tracking-stepper');
+
+    const mockCases = {
+        'AEG-9842': {
+            status: 'Completed / Served',
+            updated: 'Yesterday, 4:30 PM',
+            badgeClass: 'bg-success',
+            steps: [
+                { title: 'Intake Audited', desc: 'Legal documents received and audited for rules of civil procedure.', status: 'completed', time: 'July 8, 9:00 AM' },
+                { title: 'Target Location Verified', desc: 'Skip tracing verified active residence and workplace details.', status: 'completed', time: 'July 8, 1:45 PM' },
+                { title: 'Server Dispatched', desc: 'Local server assigned and dispatched to target sector.', status: 'completed', time: 'July 9, 8:00 AM' },
+                { title: 'Attempt 1: Executed', desc: 'First serving attempt. No contact; target not present.', status: 'completed', time: 'July 9, 10:15 AM' },
+                { title: 'Attempt 2: Document Served', desc: 'Target located and served civil process personally.', status: 'completed', time: 'July 9, 3:30 PM' },
+                { title: 'Affidavit Filed', desc: 'Proof of Service notarized, returned, and filed with court clerk.', status: 'completed', time: 'July 9, 4:30 PM' }
+            ]
+        },
+        'AEG-1044': {
+            status: 'Server Dispatched',
+            updated: 'Today, 8:00 AM',
+            badgeClass: 'bg-primary',
+            steps: [
+                { title: 'Intake Audited', desc: 'Legal documents received and audited for rules of civil procedure.', status: 'completed', time: 'July 9, 10:00 AM' },
+                { title: 'Target Location Verified', desc: 'Skip tracing verified active residence and workplace details.', status: 'completed', time: 'July 9, 3:15 PM' },
+                { title: 'Server Dispatched', desc: 'Local server assigned and dispatched to target sector.', status: 'completed', time: 'July 10, 8:00 AM' },
+                { title: 'Field Attempt Scheduled', desc: 'Attempt 1 scheduled during validated target availability hours.', status: 'active', time: 'Today' }
+            ]
+        },
+        'AEG-7501': {
+            status: 'In Skip Tracing',
+            updated: 'Today, 9:30 AM',
+            badgeClass: 'bg-warning text-dark',
+            steps: [
+                { title: 'Intake Audited', desc: 'Legal documents received and audited for rules of civil procedure.', status: 'completed', time: 'July 9, 2:00 PM' },
+                { title: 'Address Audit Failed', desc: 'Field server reported bad address. Target moved 3 months ago.', status: 'completed', time: 'July 9, 5:45 PM' },
+                { title: 'Active Skip Tracing', desc: 'Tracer reviewing database utility and property records to extract target details.', status: 'active', time: 'Today' }
+            ]
+        }
+    };
+
+    if (searchBtn && searchInput) {
+        const performSearch = () => {
+            const query = searchInput.value.trim().toUpperCase();
+            errorMsg.classList.add('d-none');
+            
+            if (!query) return;
+
+            const caseData = mockCases[query];
+            if (caseData) {
+                // Populate summary
+                statusBadge.textContent = caseData.status;
+                statusBadge.className = `badge ${caseData.badgeClass}`;
+                lastUpdatedSpan.textContent = caseData.updated;
+
+                // Render stepper
+                stepperContainer.innerHTML = '';
+                caseData.steps.forEach((step, idx) => {
+                    const stepEl = document.createElement('div');
+                    stepEl.className = 'mb-4 position-relative';
+                    
+                    const isCompleted = step.status === 'completed';
+                    const color = isCompleted ? 'var(--secondary-color)' : 'var(--accent-color)';
+                    const icon = isCompleted ? 'bi-check-circle-fill' : 'bi-circle-fill';
+                    
+                    stepEl.innerHTML = `
+                        <span class="position-absolute" style="left: -29px; top: 2px; color: ${color}; font-size: 1.1rem; background-color: var(--card-bg); line-height: 1;">
+                            <i class="bi ${icon}"></i>
+                        </span>
+                        <h6 class="fw-bold mb-1" style="color: var(--text-color);">${step.title}</h6>
+                        <p class="small text-muted mb-1">${step.desc}</p>
+                        <span class="x-small text-muted" style="font-size: 0.75rem; opacity: 0.8;"><i class="bi bi-clock me-1"></i>${step.time}</span>
+                    `;
+                    stepperContainer.appendChild(stepEl);
+                });
+
+                resultsContainer.classList.remove('d-none');
+                // Smooth scroll to results
+                resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                resultsContainer.classList.add('d-none');
+                errorMsg.classList.remove('d-none');
+            }
+        };
+
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+    }
 });
 
